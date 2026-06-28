@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>盖洛普天赋优势测评</title>
+<style>
+:root {
+  --red: #BA0C2F;
+  --red-dark: #8B0020;
+  --red-light: #FDF0F2;
+  --gray-900: #1a1a1a;
+  --gray-700: #4a4a4a;
+  --gray-500: #767676;
+  --gray-300: #d4d4d4;
+  --gray-100: #f5f5f5;
+  --white: #ffffff;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  background: var(--gray-100);
+  color: var(--gray-900);
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.container { max-width: 640px; margin: 0 auto; padding: 16px; min-height: 100vh; }
+.screen { display: none; }
+.screen.active { display: block; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.welcome-card {background: var(--white);border-radius: var(--radius);padding: 40px 28px 32px;box-shadow: var(--shadow-lg);text-align: center;margin-top: 24px;}
+.logo-area {width: 64px;height: 64px;background: var(--red);border-radius: 16px;margin: 0 auto 20px;display: flex;align-items: center;justify-content: center;font-size: 28px;color: white;font-weight: 700;letter-spacing: 1px;}
+.welcome-card h1 {font-size: 26px;font-weight: 700;color: var(--gray-900);margin-bottom: 8px;letter-spacing: 0.5px;}
+.welcome-card .subtitle {font-size: 14px;color: var(--gray-500);margin-bottom: 24px;font-weight: 400;}
+.info-block {text-align: left;background: var(--gray-100);border-radius: var(--radius-sm);padding: 20px;margin-bottom: 28px;}
+.info-block .row {display: flex;align-items: center;padding: 8px 0;font-size: 14px;color: var(--gray-700);}
+.info-block .row .icon {width: 28px;height: 28px;min-width: 28px;border-radius: 50%;display: flex;align-items: center;justify-content: center;margin-right: 12px;font-size: 14px;}
+.icon-red {background: var(--red-light);color: var(--red);}
+.btn {display: inline-flex;align-items: center;justify-content: center;gap: 6px;border: none;border-radius: 50px;font-size: 16px;font-weight: 600;padding: 14px 40px;cursor: pointer;transition: var(--transition);letter-spacing: 0.5px;-webkit-appearance: none;}
+.btn-primary {background: var(--red);color: white;box-shadow: 0 4px 14px rgba(186,12,47,0.3);}
+.btn-primary:active {background: var(--red-dark);transform: scale(0.97);}
+.quiz-header {background: var(--white);border-radius: var(--radius);padding: 16px 20px;box-shadow: var(--shadow);margin-bottom: 12px;position: sticky;top: 0;z-index: 10;}
+.progress-info {display: flex;justify-content: space-between;align-items: center;margin-bottom: 10px;font-size: 13px;color: var(--gray-500);}
+.progress-info .q-num {font-weight: 600;color: var(--gray-900);font-size: 14px;}
+.progress-bar {height: 4px;background: var(--gray-300);border-radius: 2px;overflow: hidden;}
+.progress-fill {height: 100%;background: var(--red);border-radius: 2px;transition: width 0.4s ease;}
+.quiz-card {background: var(--white);border-radius: var(--radius);padding: 28px 24px 24px;box-shadow: var(--shadow);animation: slideUp 0.35s ease;}
+.quiz-card .statement {font-size: 18px;font-weight: 600;color: var(--gray-900);line-height: 1.5;margin-bottom: 28px;text-align: center;min-height: 60px;display: flex;align-items: center;justify-content: center;}
+.likert {display: flex;justify-content: space-between;gap: 8px;}
+.likert-btn {flex: 1;display: flex;flex-direction: column;align-items: center;gap: 8px;padding: 12px 4px;border: 2px solid var(--gray-300);border-radius: var(--radius-sm);background: var(--white);cursor: pointer;transition: var(--transition);font-size: 12px;color: var(--gray-500);-webkit-appearance: none;}
+.likert-btn .dot {width: 36px;height: 36px;border-radius: 50%;border: 2px solid var(--gray-300);display: flex;align-items: center;justify-content: center;transition: var(--transition);font-size: 16px;}
+.likert-btn.selected {border-color: var(--red);background: var(--red-light);color: var(--red);}
+.likert-btn.selected .dot {background: var(--red);border-color: var(--red);color: white;}
+.likert-btn:active {transform: scale(0.95);}
+.nav-btns {display: flex;gap: 12px;margin-top: 16px;}
+.btn-secondary {background: var(--white);color: var(--gray-700);border: 1.5px solid var(--gray-300);flex: 1;}
+.btn-secondary:active {background: var(--gray-100);}
+.results-header {background: linear-gradient(135deg, var(--red-dark) 0%, var(--red) 100%);border-radius: var(--radius);padding: 32px 24px;color: white;text-align: center;box-shadow: var(--shadow-lg);margin-bottom: 20px;}
+.results-header h2 {font-size: 22px;font-weight: 700;margin-bottom: 6px;}
+.results-header .sub {font-size: 13px;opacity: 0.85;}
+.section-title {font-size: 16px;font-weight: 700;color: var(--gray-900);margin: 24px 0 12px;padding-left: 12px;border-left: 3px solid var(--red);}
+.top5-grid {display: flex;flex-direction: column;gap: 10px;}
+.talent-card {background: var(--white);border-radius: var(--radius-sm);padding: 16px 20px;box-shadow: var(--shadow);display: flex;align-items: center;gap: 14px;}
+.talent-rank {width: 40px;height: 40px;min-width: 40px;border-radius: 50%;background: var(--red);color: white;display: flex;align-items: center;justify-content: center;font-size: 18px;font-weight: 700;}
+.talent-card:first-child .talent-rank {background: linear-gradient(135deg, #C8960C, #E5B810);}
+.talent-info {flex: 1;min-width: 0;}
+.talent-info .name {font-size: 15px;font-weight: 700;color: var(--gray-900);margin-bottom: 2px;}
+.talent-info .domain {font-size: 12px;color: var(--gray-500);display: inline-block;background: var(--gray-100);padding: 2px 8px;border-radius: 10px;}
+.talent-score {font-size: 22px;font-weight: 700;color: var(--red);}
+.score-list {background: var(--white);border-radius: var(--radius);box-shadow: var(--shadow);overflow: hidden;}
+.score-row {display: flex;align-items: center;padding: 10px 16px;border-bottom: 1px solid var(--gray-100);font-size: 13px;gap: 10px;}
+.score-row:last-child {border-bottom: none;}
+.score-row .s-rank {width: 24px;text-align: center;font-weight: 600;color: var(--gray-500);font-size: 12px;}
+.score-row .s-name {flex: 1;font-weight: 500;color: var(--gray-900);}
+.score-row .s-domain {font-size: 11px;color: var(--gray-500);background: var(--gray-100);padding: 1px 6px;border-radius: 8px;white-space: nowrap;}
+.score-row .s-bar-wrap {width: 100px;height: 6px;background: var(--gray-100);border-radius: 3px;overflow: hidden;}
+.score-row .s-bar {height: 100%;background: var(--red);border-radius: 3px;transition: width 0.8s ease;}
+.score-row .s-val {width: 28px;text-align: right;font-weight: 700;color: var(--red);font-size: 13px;}
+.domain-chart {background: var(--white);border-radius: var(--radius);padding: 20px;box-shadow: var(--shadow);}
+.domain-bar {margin-bottom: 14px;}
+.domain-bar:last-child {margin-bottom: 0;}
+.domain-bar .domain-label {display: flex;justify-content: space-between;font-size: 13px;margin-bottom: 6px;color: var(--gray-700);}
+.domain-bar .domain-label .dl-name {font-weight: 600;}
+.domain-bar .domain-track {height: 8px;background: var(--gray-100);border-radius: 4px;overflow: hidden;}
+.domain-fill {height: 100%;border-radius: 4px;transition: width 1s ease;}
+.fill-executing {background: #2563EB;}
+.fill-influencing {background: #DC2626;}
+.fill-relationship {background: #059669;}
+.fill-strategic {background: #7C3AED;}
+.advice-card {background: var(--white);border-radius: var(--radius);padding: 20px;box-shadow: var(--shadow);margin-bottom: 12px;}
+.advice-card h4 {font-size: 15px;font-weight: 700;color: var(--red);margin-bottom: 10px;}
+.advice-card p,.advice-card ul {font-size: 14px;color: var(--gray-700);line-height: 1.7;}
+.advice-card ul {padding-left: 18px;}
+.advice-card ul li {margin-bottom: 4px;}
+.disclaimer {text-align: center;font-size: 12px;color: var(--gray-500);margin: 24px 0 40px;line-height: 1.6;}
+.restart-wrap {text-align: center;margin: 20px 0 32px;}
+.btn-outline {background: transparent;color: var(--red);border: 1.5px solid var(--red);}
+.btn-outline:active {background: var(--red-light);}
+.domain-legend {display: flex;gap: 10px;flex-wrap: wrap;margin-bottom: 12px;font-size: 11px;}
+.domain-legend span {display: inline-flex;align-items: center;gap: 4px;}
+.domain-legend .dot {width: 8px;height: 8px;border-radius: 50%;display: inline-block;}
+.per-talent-advice {margin-top: 12px;padding-top: 12px;border-top: 1px solid var(--gray-100);}
+.per-talent-advice h5 {font-size: 14px;font-weight: 700;color: var(--gray-900);margin-bottom: 6px;}
+.per-talent-advice .blindspot {color: #C8960C;font-size: 13px;margin-bottom: 4px;}
+@media (max-width: 380px) {.likert {gap: 4px;}.likert-btn {padding: 8px 2px;font-size: 11px;}.likert-btn .dot {width: 30px;height: 30px;font-size: 14px;}.quiz-card .statement {font-size: 16px;}}
+@media print {body {background: white;}.restart-wrap,.disclaimer {display: none;}.quiz-header {position: static;}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="screen active" id="screen-welcome">
+    <div class="welcome-card">
+      <div class="logo-area">G</div>
+      <h1>盖洛普天赋优势测评</h1>
+      <div class="subtitle">基于克利夫顿优势识别器（CliftonStrengths&reg;）34项才干主题</div>
+      <div class="info-block">
+        <div class="row"><span class="icon icon-red">&#x1F4CB;</span>共102道题，覆盖34个核心才干主题（每才干3题）</div>
+        <div class="row"><span class="icon icon-red">&#x23F1;</span>预计用时15分钟</div>
+        <div class="row"><span class="icon icon-red">&#x1F4F1;</span>手机端点选即答</div>
+        <div class="row"><span class="icon icon-red">&#x1F4CA;</span>前5天赋 + 34项得分 + 个性化建议</div>
+      </div>
+      <p style="font-size:13px;color:var(--gray-500);margin-bottom:6px;">请根据您的真实感受作答，没有对错之分。</p>
+      <button class="btn btn-primary" onclick="startQuiz()">开始测评 &#x2192;</button>
+    </div>
+    <div class="disclaimer">本测评参考盖洛普克利夫顿优势识别器（CliftonStrengths&reg;）34项才干主题设计，仅供参考。<br>CliftonStrengths&reg; 是 Gallup, Inc. 的注册商标。</div>
+  </div>
+  <div class="screen" id="screen-quiz">
+    <div class="quiz-header">
+      <div class="progress-info"><span>第 <span class="q-num" id="q-current">1</span> / 102 题</span><span id="q-pct">1%</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:1%"></div></div>
+    </div>
+    <div class="quiz-card" id="quiz-card">
+      <div class="statement" id="q-text"></div>
+      <div class="likert" id="likert-group"></div>
+      <div class="nav-btns">
+        <button class="btn btn-secondary" id="btn-prev" onclick="prevQuestion()" style="display:none;">&#x2190; 上一题</button>
+        <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()" style="flex:1;">下一题 &#x2192;</button>
+      </div>
+    </div>
+  </div>
+  <div class="screen" id="screen-results">
+    <div class="results-header">
+      <h2>您的克利夫顿优势 34 个才干主题结果</h2>
+      <div class="sub">您的才干基因，根据您对评估的回答以等级顺序显示</div>
+    </div>
+    <div class="section-title">&#x1F3C6; 您最突出的5大才干主题</div>
+    <div class="top5-grid" id="top5-grid"></div>
+    <div class="section-title">&#x1F4CA; 四大领域分布</div>
+    <div class="domain-chart" id="domain-chart"></div>
+    <div class="section-title">&#x1F4CB; 34项才干主题完整得分</div>
+    <div class="domain-legend">
+      <span><span class="dot" style="background:#2563EB;"></span>执行力</span>
+      <span><span class="dot" style="background:#DC2626;"></span>影响力</span>
+      <span><span class="dot" style="background:#059669;"></span>关系建立</span>
+      <span><span class="dot" style="background:#7C3AED;"></span>战略思维</span>
+    </div>
+    <div class="score-list" id="score-list"></div>
+    <div class="section-title">&#x1F4A1; 职业发展综合建议</div>
+    <div id="career-advice"></div>
+    <div class="restart-wrap"><button class="btn btn-outline" onclick="restartQuiz()">重新测评</button></div>
+    <div class="disclaimer">本结果仅供参考，不能替代盖洛普官方克利夫顿优势识别器（CliftonStrengths&reg;）完整评估。<br>如需精准分析，请访问 gallup.com/cliftonstrengths 获取官方测评。<br>CliftonStrengths&reg; 是 Gallup, Inc. 的注册商标。</div>
+  </div>
+</div>
+
+<script>
+const talentThemes = [
+  { id: 1,  name: '成就', en: 'Achiever',       domain: '执行力',   dc: 'fill-executing' },
+  { id: 2,  name: '统筹', en: 'Arranger',       domain: '执行力',   dc: 'fill-executing' },
+  { id: 3,  name: '信仰', en: 'Belief',         domain: '执行力',   dc: 'fill-executing' },
+  { id: 4,  name: '公平', en: 'Consistency',    domain: '执行力',   dc: 'fill-executing' },
+  { id: 5,  name: '审慎', en: 'Deliberative',   domain: '执行力',   dc: 'fill-executing' },
+  { id: 6,  name: '纪律', en: 'Discipline',     domain: '执行力',   dc: 'fill-executing' },
+  { id: 7,  name: '专注', en: 'Focus',          domain: '执行力',   dc: 'fill-executing' },
+  { id: 8,  name: '责任', en: 'Responsibility', domain: '执行力',   dc: 'fill-executing' },
+  { id: 9,  name: '排难', en: 'Restorative',    domain: '执行力',   dc: 'fill-executing' },
+  { id: 10, name: '行动', en: 'Activator',      domain: '影响力',   dc: 'fill-influencing' },
+  { id: 11, name: '统率', en: 'Command',        domain: '影响力',   dc: 'fill-influencing' },
+  { id: 12, name: '沟通', en: 'Communication',  domain: '影响力',   dc: 'fill-influencing' },
+  { id: 13, name: '竞争', en: 'Competition',    domain: '影响力',   dc: 'fill-influencing' },
+  { id: 14, name: '完美', en: 'Maximizer',      domain: '影响力',   dc: 'fill-influencing' },
+  { id: 15, name: '自信', en: 'Self-Assurance', domain: '影响力',   dc: 'fill-influencing' },
+  { id: 16, name: '追求', en: 'Significance',   domain: '影响力',   dc: 'fill-influencing' },
+  { id: 17, name: '取悦', en: 'Woo',            domain: '影响力',   dc: 'fill-influencing' },
+  { id: 18, name: '适应', en: 'Adaptability',   domain: '关系建立', dc: 'fill-relationship' },
+  { id: 19, name: '关联', en: 'Connectedness',  domain: '关系建立', dc: 'fill-relationship' },
+  { id: 20, name: '伯乐', en: 'Developer',      domain: '关系建立', dc: 'fill-relationship' },
+  { id: 21, name: '体谅', en: 'Empathy',        domain: '关系建立', dc: 'fill-relationship' },
+  { id: 22, name: '和谐', en: 'Harmony',        domain: '关系建立', dc: 'fill-relationship' },
+  { id: 23, name: '包容', en: 'Includer',       domain: '关系建立', dc: 'fill-relationship' },
+  { id: 24, name: '个别', en: 'Individualization', domain: '关系建立', dc: 'fill-relationship' },
+  { id: 25, name: '积极', en: 'Positivity',     domain: '关系建立', dc: 'fill-relationship' },
+  { id: 26, name: '交往', en: 'Relator',        domain: '关系建立', dc: 'fill-relationship' },
+  { id: 27, name: '分析', en: 'Analytical',     domain: '战略思维', dc: 'fill-strategic' },
+  { id: 28, name: '回顾', en: 'Context',        domain: '战略思维', dc: 'fill-strategic' },
+  { id: 29, name: '前瞻', en: 'Futuristic',     domain: '战略思维', dc: 'fill-strategic' },
+  { id: 30, name: '理念', en: 'Ideation',       domain: '战略思维', dc: 'fill-strategic' },
+  { id: 31, name: '搜集', en: 'Input',          domain: '战略思维', dc: 'fill-strategic' },
+  { id: 32, name: '思维', en: 'Intellection',   domain: '战略思维', dc: 'fill-strategic' },
+  { id: 33, name: '学习', en: 'Learner',        domain: '战略思维', dc: 'fill-strategic' },
+  { id: 34, name: '战略', en: 'Strategic',      domain: '战略思维', dc: 'fill-strategic' }
+];
+
+const talentDesc = {
+  '成就':'兢兢业业，锲而不舍，乐于忙忙碌碌并有所作为。',
+  '统筹':'具备组织能力，兼具灵活性，善于合理安排现有资源以实现最大功效。',
+  '信仰':'拥有某种永恒不变的核心价值观，并由此形成明确的生活目标。',
+  '公平':'深知应平等待人，希望有固定的章程以及清晰的规则和程序。',
+  '审慎':'每做一个决定或选择时均慎之又慎，设想所有可能遇到的困难。',
+  '纪律':'做事井然有序，有章有法，建立规程，遵章守纪。',
+  '专注':'能够确定方向，贯彻始终，必要时又能作出调整以确保踏上正轨。',
+  '责任':'一旦做出承诺，无论遇到多大困难都要兑现，绝不推卸。',
+  '排难':'解决问题的行家里手，善于发现问题并解决问题。',
+  '行动':'能够将想法付诸行动，想此刻就付诸行动，而不仅仅只是谈论。',
+  '统率':'有大将风度，运筹帷幄，指挥若定。',
+  '沟通':'善于用言辞表达想法，善于与人交谈，擅长讲解事物。',
+  '竞争':'参照他人的表现来衡量自身的进步，力争第一，陶醉于竞争的喜悦中。',
+  '完美':'专注于优势，以激励个人和团体追求卓越，力求完美，精益求精。',
+  '自信':'对冒险和应对生活的能力充满信心，内心有自己的处世准则。',
+  '追求':'希望自己产生巨大的影响，行事独立，根据项目影响大小进行优先级排序。',
+  '取悦':'喜欢结交新人并博取其欢心，能够在人际交往中打破沉默。',
+  '适应':'倾向于随大流，活在当前，接受现实，随遇而安。',
+  '关联':'深信世间万物都彼此关联，相信世间没有巧合，凡事必有成因。',
+  '伯乐':'善于发现并培养他人的潜能，能够察觉任何微小的进步。',
+  '体谅':'能够设身处地地体会他人的感受。',
+  '和谐':'渴求协调一致，避免冲突，寻求共识。',
+  '包容':'善于接纳他人，关心那些被忽略的人，并努力让这些人融入集体。',
+  '个别':'对每个人的独有特质兴趣盎然，善于发现如何令个性迥异的人一起高效共事。',
+  '积极':'浑身充满了富有感染力的热情，乐观向上，并能感召周围的人。',
+  '交往':'喜欢人际间的亲密关系，最大的满足是与朋友一道为实现目标而共同努力。',
+  '分析':'喜欢探究事物的来龙去脉，有能力思考可能影响局面的诸多因素。',
+  '回顾':'喜欢追溯从前，通过思考过去来了解现状。',
+  '前瞻':'未来令他们心潮澎湃，对未来的憧憬激励着周围的人。',
+  '理念':'痴迷于各种奇思妙想，能够从看似毫无关联的现象中找到彼此之间的联系。',
+  '搜集':'喜欢搜集和整理，可能会积累信息、观点、标志品，甚至是关系。',
+  '思维':'最大的特点是善于思考，勤于自省，敏于探讨。',
+  '学习':'有旺盛的求知欲，渴望不断提高自我，令他们激动的是求知的过程而非结果。',
+  '战略':'足智多谋，任何情形下都能迅速找出相关的规律和要点。'
+};
+</script>
+<script>
+const TOTAL_Q = 102;
+const questions = [
+  // === 执行力 (Executing) - 9 talents x 3 = 27 questions ===
+  // 1. 成就
+  { t: '我每天都会列出待办事项清单，并享受逐项完成带来的满足感。', id: 1 },
+  { t: '即使已经完成了当天的任务，我仍会主动寻找更多有意义的事情去做。', id: 1 },
+  { t: '我习惯用完成的任务数量来衡量自己一天的工作成效。', id: 1 },
+  // 2. 统筹
+  { t: '面对复杂的局面，我善于灵活调配资源，找到最高效的解决方案。', id: 2 },
+  { t: '我喜欢同时处理多项任务，并根据实际情况灵活调整优先级。', id: 2 },
+  { t: '当资源有限时，我能创造性地重新组合以达成目标。', id: 2 },
+  // 3. 信仰
+  { t: '我有一套坚定不移的核心价值观，它指引着我做出重要的人生选择。', id: 3 },
+  { t: '当我的工作与个人价值观一致时，我会感到无比充实和投入。', id: 3 },
+  { t: '当我的价值观与团队或组织不一致时，我会感到内心挣扎。', id: 3 },
+  // 4. 公平
+  { t: '我坚信每个人都应被平等对待，规则和程序应该一视同仁。', id: 4 },
+  { t: '在处理团队事务时，我会确保每个人都能获得公平的机会和待遇。', id: 4 },
+  { t: '我反感特殊待遇，认为每个人都应该遵循相同的标准。', id: 4 },
+  // 5. 审慎
+  { t: '做重要决定前，我会仔细考虑所有可能的风险和阻碍。', id: 5 },
+  { t: '比起冲动行事，我更倾向于周密计划后再采取行动。', id: 5 },
+  { t: '在团队讨论中，我经常是那个提出"万一……"假设的人。', id: 5 },
+  // 6. 纪律
+  { t: '我喜欢按固定的流程和结构来安排工作和生活。', id: 6 },
+  { t: '设定清晰的计划并严格执行，能让我感到安心和高效。', id: 6 },
+  { t: '混乱的环境会让我感到不安，我需要结构和可预测性。', id: 6 },
+  // 7. 专注
+  { t: '一旦确定了目标，我就能排除干扰、坚持到底。', id: 7 },
+  { t: '我会定期反思自己是否还在正确的轨道上，并在必要时调整方向。', id: 7 },
+  { t: '当目标清晰时，我会全身心投入，对无关事物视而不见。', id: 7 },
+  // 8. 责任
+  { t: '一旦我承诺做某件事，就一定会兑现，无论遇到多大困难。', id: 8 },
+  { t: '当事情出错时，我不会推卸责任，而是主动承担并寻找解决方案。', id: 8 },
+  { t: '别人把任务交给我，是因为他们知道我不会让事情半途而废。', id: 8 },
+  // 9. 排难
+  { t: '我天生喜欢解决问题，看到困难时总会忍不住想要去修复它。', id: 9 },
+  { t: '面对故障或障碍，我能迅速诊断问题根源并提出改进方案。', id: 9 },
+  { t: '看到故障或问题，我会本能地去分析原因而不是绕开它。', id: 9 },
+
+  // === 影响力 (Influencing) - 8 talents x 3 = 24 questions ===
+  // 10. 行动
+  { t: '有了想法之后，我会迫不及待地想要立刻行动起来。', id: 10 },
+  { t: '与其反复讨论，我更倾向于先动手尝试，在实践中不断调整。', id: 10 },
+  { t: '我经常是团队里第一个推动"我们开始做吧"的人。', id: 10 },
+  // 11. 统率
+  { t: '在团队群龙无首时，我会自然地站出来掌控局面。', id: 11 },
+  { t: '我不惧怕表达自己的观点，即使这些观点可能不受欢迎。', id: 11 },
+  { t: '面对争议时，我能够果断拍板并承担决策后果。', id: 11 },
+  // 12. 沟通
+  { t: '我擅长用生动形象的语言向他人解释复杂的概念。', id: 12 },
+  { t: '在演讲或展示时，我能够轻松抓住听众的注意力。', id: 12 },
+  { t: '我善于用故事和比喻让枯燥的信息变得引人入胜。', id: 12 },
+  // 13. 竞争
+  { t: '我喜欢和别人比较，这种对比能激励我不断超越自我。', id: 13 },
+  { t: '赢得比赛或成为第一名，会让我感到无比兴奋和满足。', id: 13 },
+  { t: '即使是娱乐活动，我也倾向于把它变成一场比赛。', id: 13 },
+  // 14. 完美
+  { t: '我关注的是如何把事情做到极致，而不是满足于及格。', id: 14 },
+  { t: '我更愿意把时间花在打磨自己的优势上，而不是弥补弱点。', id: 14 },
+  { t: '我不满足于"做得不错"，我要的是"出类拔萃"。', id: 14 },
+  // 15. 自信
+  { t: '我相信自己有能力应对生活中各种未知的挑战。', id: 15 },
+  { t: '做重要决定时，我更多依赖自己的判断而非他人的意见。', id: 15 },
+  { t: '即使在信息不完整的情况下，我也敢于做出决策。', id: 15 },
+  // 16. 追求
+  { t: '我渴望自己的工作和生活能对他人产生重要的影响。', id: 16 },
+  { t: '我希望被人认可、被需要，成为团队中不可或缺的人。', id: 16 },
+  { t: '我希望自己的名字与重要的成就联系在一起。', id: 16 },
+  // 17. 取悦
+  { t: '我享受与陌生人建立联系的过程，这让我充满活力。', id: 17 },
+  { t: '在社交场合中，我能轻松打破沉默，让他人感到舒适自在。', id: 17 },
+  { t: '在聚会或活动中，我会主动走向陌生人打招呼。', id: 17 },
+
+  // === 关系建立 (Relationship Building) - 9 talents x 3 = 27 questions ===
+  // 18. 适应
+  { t: '我喜欢活在当下，根据情况的变化灵活做出反应。', id: 18 },
+  { t: '计划被打乱时，我能够迅速调整心态，顺势而为。', id: 18 },
+  { t: '突如其来的变化不会让我焦虑，反而让我觉得有趣。', id: 18 },
+  // 19. 关联
+  { t: '我相信世间万物都相互关联，没有事情是偶然发生的。', id: 19 },
+  { t: '我常常感到自己与更大的整体——无论是自然、人类还是宇宙——紧密相连。', id: 19 },
+  { t: '我经常思考自己的行动如何影响更广阔的世界。', id: 19 },
+  // 20. 伯乐
+  { t: '我乐于看到他人的成长和进步，并喜欢在这个过程中提供帮助。', id: 20 },
+  { t: '我善于发现他人身上的潜力，即使他们自己还没有意识到。', id: 20 },
+  { t: '看到他人因为我的一句话而豁然开朗，是我最大的快乐。', id: 20 },
+  // 21. 体谅
+  { t: '即使他人没有说出口，我也能感受到他们的情绪变化。', id: 21 },
+  { t: '在做决定时，我会充分考虑它对其他人的情感影响。', id: 21 },
+  { t: '我常常能预测某件事会让某人产生怎样的情绪反应。', id: 21 },
+  // 22. 和谐
+  { t: '我讨厌冲突，总是努力寻找共识和共同点来化解分歧。', id: 22 },
+  { t: '在团队讨论中，我倾向于寻找大家都能接受的折中方案。', id: 22 },
+  { t: '我会主动充当调解人，在冲突双方之间搭建沟通桥梁。', id: 22 },
+  // 23. 包容
+  { t: '我特别关注那些被边缘化的人，并努力让他们融入。', id: 23 },
+  { t: '我相信每个群体都应该有多元化的声音，不应有人被排除在外。', id: 23 },
+  { t: '当我看到有人被冷落时，会主动邀请他们加入。', id: 23 },
+  // 24. 个别
+  { t: '我善于发现每个人的独特之处，并思考如何发挥这些特质。', id: 24 },
+  { t: '比起统一的标准流程，我更倾向于为每个人量身定制方法。', id: 24 },
+  { t: '我讨厌"一刀切"的管理方式，因为每个人都是不同的。', id: 24 },
+  // 25. 积极
+  { t: '我总是能看到事情光明的一面，并用乐观感染周围的人。', id: 25 },
+  { t: '即使面临困境，我也能保持积极心态并鼓励团队继续前进。', id: 25 },
+  { t: '在团队士气低落时，我自然地成为那个加油鼓劲的人。', id: 25 },
+  // 26. 交往
+  { t: '我更珍视与少数人建立深厚的关系，而非广泛的社交网络。', id: 26 },
+  { t: '与信任的朋友一起为一个目标共同努力，是我最大的满足。', id: 26 },
+  { t: '我宁愿与3个挚友深度交谈，也不愿在30人的派对上闲聊。', id: 26 },
+
+  // === 战略思维 (Strategic Thinking) - 8 talents x 3 = 24 questions ===
+  // 27. 分析
+  { t: '我不会轻易接受表面的结论，总是追问"为什么"来探寻事情的真相。', id: 27 },
+  { t: '我喜欢收集数据、分析规律，并用事实为依据做出决策。', id: 27 },
+  { t: '面对一份报告，我首先关注的是数据来源和论证逻辑是否可靠。', id: 27 },
+  // 28. 回顾
+  { t: '要理解当前发生的事，我总会先回顾历史，寻找前因后果。', id: 28 },
+  { t: '了解事物的起源和发展历程能让我更清晰地把握未来方向。', id: 28 },
+  { t: '做项目前，我会先研究类似项目的历史经验和教训。', id: 28 },
+  // 29. 前瞻
+  { t: '我经常畅想未来5到10年后的世界会是什么样子。', id: 29 },
+  { t: '对未来的憧憬能激发我的热情，并激励我向目标前进。', id: 29 },
+  { t: '我喜欢和人聊"如果……会怎样"的未来场景。', id: 29 },
+  // 30. 理念
+  { t: '我享受头脑风暴的过程，从看似无关的事物中找到新奇的联系。', id: 30 },
+  { t: '一个新奇的点子能让我兴奋一整天，我经常冒出各种创意。', id: 30 },
+  { t: '两个完全不相关的概念碰撞出新想法，是我大脑最活跃的时刻。', id: 30 },
+  // 31. 搜集
+  { t: '我喜欢收集各种信息、知识和物品，因为它们可能在未来派上用场。', id: 31 },
+  { t: '阅读和学习新知识是我生活中重要的乐趣来源。', id: 31 },
+  { t: '我的书签栏、收藏夹或文件库总是满满的，以备不时之需。', id: 31 },
+  // 32. 思维
+  { t: '我需要独处的时间来沉思和内省，这让我感到充实。', id: 32 },
+  { t: '我享受深度的脑力活动，无论是思考哲学问题还是解决复杂难题。', id: 32 },
+  { t: '我喜欢一个人安静地思考，不被打扰的独处时光让我充满能量。', id: 32 },
+  // 33. 学习
+  { t: '学习新技能或新知识的过程本身比结果更让我感到兴奋。', id: 33 },
+  { t: '即使一个领域与我目前的工作无关，我也可能因为它有趣而去学习。', id: 33 },
+  { t: '比起被告知答案，我更享受自己探索和发现的过程。', id: 33 },
+  // 34. 战略
+  { t: '我能从纷繁复杂的局面中迅速找到关键规律和最佳路径。', id: 34 },
+  { t: '在团队解决问题时，我常能提出出人意料的替代方案。', id: 34 },
+  { t: '在开始行动前，我会先在脑海中预演各种可能的路径和结果。', id: 34 }
+];
+</script>
+<script>
+let currentQ = 0;
+let answers = new Array(TOTAL_Q).fill(0);
+
+function startQuiz() {
+  currentQ = 0;
+  answers = new Array(TOTAL_Q).fill(0);
+  switchScreen('screen-quiz');
+  renderQ();
+}
+
+function switchScreen(id) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderQ() {
+  var q = questions[currentQ];
+  document.getElementById('q-current').textContent = currentQ + 1;
+  document.getElementById('q-pct').textContent = Math.round((currentQ + 1) / TOTAL_Q * 100) + '%';
+  document.getElementById('progress-fill').style.width = ((currentQ + 1) / TOTAL_Q * 100) + '%';
+  document.getElementById('q-text').textContent = q.t;
+
+  var labels = ['非常不同意', '不同意', '中立', '同意', '非常同意'];
+  var group = document.getElementById('likert-group');
+  group.innerHTML = '';
+  var ca = answers[currentQ];
+
+  labels.forEach(function(label, idx) {
+    var val = idx + 1;
+    var btn = document.createElement('div');
+    btn.className = 'likert-btn' + (ca === val ? ' selected' : '');
+    btn.innerHTML = '<span class="dot">' + val + '</span><span>' + label + '</span>';
+    btn.onclick = function() { selectAnswer(val); };
+    group.appendChild(btn);
+  });
+
+  document.getElementById('btn-prev').style.display = currentQ === 0 ? 'none' : '';
+  var nextBtn = document.getElementById('btn-next');
+  nextBtn.textContent = currentQ === (TOTAL_Q - 1) ? '完成测评 \u2713' : '下一题 \u2192';
+  nextBtn.style.opacity = ca === 0 ? '0.5' : '1';
+}
+
+function selectAnswer(val) {
+  answers[currentQ] = val;
+  var btns = document.querySelectorAll('.likert-btn');
+  btns.forEach(function(b, i) {
+    if (i + 1 === val) b.classList.add('selected');
+    else b.classList.remove('selected');
+  });
+  document.getElementById('btn-next').style.opacity = '1';
+}
+
+function nextQuestion() {
+  if (answers[currentQ] === 0) { alert('请选择一个选项后再继续。'); return; }
+  if (currentQ < TOTAL_Q - 1) {
+    currentQ++;
+    renderQ();
+    var card = document.getElementById('quiz-card');
+    card.style.animation = 'none'; card.offsetHeight; card.style.animation = 'slideUp 0.35s ease';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else { showResults(); }
+}
+
+function prevQuestion() {
+  if (currentQ > 0) {
+    currentQ--;
+    renderQ();
+    var card = document.getElementById('quiz-card');
+    card.style.animation = 'none'; card.offsetHeight; card.style.animation = 'slideUp 0.35s ease';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function calcScores() {
+  var scores = talentThemes.map(function(t) { return { id: t.id, name: t.name, en: t.en, domain: t.domain, dc: t.dc, score: 0, max: 15 }; });
+  answers.forEach(function(a, idx) {
+    if (a > 0) {
+      var tid = questions[idx].id;
+      var talent = scores.find(function(t) { return t.id === tid; });
+      if (talent) talent.score += a;
+    }
+  });
+  scores.sort(function(a, b) { return b.score - a.score; });
+  return scores;
+}
+
+function showResults() {
+  var scores = calcScores();
+  switchScreen('screen-results');
+  var top5 = scores.slice(0, 5);
+
+  document.getElementById('top5-grid').innerHTML = top5.map(function(t, i) {
+    var medal = i === 0 ? '\ud83d\udc51 ' : '';
+    return '<div class="talent-card"><div class="talent-rank">' + (i + 1) + '</div><div class="talent-info"><div class="name">' + medal + t.name + ' <span style="font-weight:400;font-size:12px;color:var(--gray-500);">' + t.en + '</span></div><div><span class="domain">' + t.domain + '</span><span style="font-size:12px;color:var(--gray-500);margin-left:6px;">' + (talentDesc[t.name] || '') + '</span></div></div><div class="talent-score">' + t.score + '/' + t.max + '</div></div>';
+  }).join('');
+
+  // Domain chart
+  var domains = ['执行力', '影响力', '关系建立', '战略思维'];
+  var dcMap = { '执行力': 'fill-executing', '影响力': 'fill-influencing', '关系建立': 'fill-relationship', '战略思维': 'fill-strategic' };
+  var dts = {};
+  domains.forEach(function(d) {
+    var dTalents = scores.filter(function(t) { return t.domain === d; });
+    var total = dTalents.reduce(function(s, t) { return s + t.score; }, 0);
+    var mx = dTalents.length * 15;
+    dts[d] = { total: total, max: mx, pct: Math.round(total / mx * 100) };
+  });
+  var maxPct = Math.max.apply(null, domains.map(function(d) { return dts[d].pct; }));
+  var dominant = domains.find(function(d) { return dts[d].pct === maxPct; });
+
+  document.getElementById('domain-chart').innerHTML = domains.map(function(d) {
+    var dt = dts[d];
+    var w = Math.max(dt.pct, 5);
+    var crown = d === dominant ? ' \ud83d\udc51' : '';
+    return '<div class="domain-bar"><div class="domain-label"><span class="dl-name">' + d + crown + '</span><span>' + dt.total + '/' + dt.max + ' (' + dt.pct + '%' + ')</span></div><div class="domain-track"><div class="domain-fill ' + dcMap[d] + '" style="width:' + w + '%;"></div></div></div>';
+  }).join('');
+
+  // All 34 scores
+  var dcColors = { '执行力': '#2563EB', '影响力': '#DC2626', '关系建立': '#059669', '战略思维': '#7C3AED' };
+  document.getElementById('score-list').innerHTML = scores.map(function(t, i) {
+    var bg = i < 5 ? ' style="background:#FFF8F8;"' : '';
+    var nb = i < 5 ? ' style="font-weight:700;color:var(--red);"' : '';
+    var pct = t.score / 15 * 100;
+    var dc = dcColors[t.domain];
+    return '<div class="score-row"' + bg + '><span class="s-rank">' + (i + 1) + '</span><span class="s-name"' + nb + '>' + t.name + ' <span style="font-weight:400;font-size:11px;color:var(--gray-500);">' + t.en + '</span></span><span class="s-domain" style="color:' + dc + ';background:' + dc + '15;">' + t.domain + '</span><span class="s-bar-wrap"><span class="s-bar" style="width:' + pct + '%;background:' + dc + ';"></span></span><span class="s-val">' + t.score + '</span></div>';
+  }).join('');
+
+  genAdvice(scores, dominant, top5);
+}
+</script>
+<script>
+// ===== Personalized talent advice database =====
+const talentAdvice = {
+  '成就': {
+    strength: '您天生具备强大的内在驱动力，无需外部鞭策就能持续产出。您以"完成"为乐，用任务清单丈量一天的成就感。',
+    blindspot: '可能陷入"忙碌陷阱"——用行动代替思考，或对"无事可做"感到焦虑。过度追求完成量可能牺牲质量和深度。',
+    action: '每周留出固定时间反思：哪些任务真正创造了价值？学会对低价值任务说"不"，把精力集中在高影响力事项上。',
+    career: '适合目标清晰、成果可量化的岗位，如项目管理、销售、运营等。在结构化的绩效考核体系中，您会如鱼得水。'
+  },
+  '统筹': {
+    strength: '您是资源配置的大师，能在多任务间灵活切换，将有限的人、财、物排列组合出最优解。',
+    blindspot: '可能让团队成员感到"计划总是变来变去"。过于依赖灵活应变，可能导致他人缺乏稳定预期。',
+    action: '在做调整时，花几分钟向团队解释"为什么改变"和"新方案的优势"，让灵活性与沟通并行。',
+    career: '适合需要快速响应和多线并行的角色，如活动策划、供应链管理、应急管理等。'
+  },
+  '信仰': {
+    strength: '您的价值观是指南针，赋予您清晰的方向感和内在驱动力。当工作与信仰一致时，您能迸发出惊人的能量。',
+    blindspot: '可能因为价值观差异而难以与不同信念的人合作，或在灰色地带感到困扰。',
+    action: '在接受任务前，先明确它在您的价值体系中的位置。主动寻找与自己价值观高度契合的组织和项目。',
+    career: '适合使命驱动型组织，如非营利机构、教育、医疗、社会企业等。价值观匹配比薪资更重要。'
+  },
+  '公平': {
+    strength: '您是天平的守护者，确保规则面前人人平等。团队成员会因为您的存在而感到被公正对待。',
+    blindspot: '可能过度依赖"一刀切"的规则，忽略了特殊情况的合理性。过于强调公平可能被视为缺乏人情味。',
+    action: '在制定规则时预留"例外机制"，定期审视规则是否仍然合理。结合"个别"才干者让规则更有温度。',
+    career: '适合需要制度建设和流程规范的岗位，如法务、合规、质量管理、人力资源政策制定等。'
+  },
+  '审慎': {
+    strength: '您是团队的"风险雷达"，总能在别人看到机会时发现潜在陷阱。您的谨慎为团队保驾护航。',
+    blindspot: '可能因过度分析而错失时机（"分析瘫痪"），或在团队中显得过于保守、悲观。',
+    action: '设定决策截止时间（DDL），在截止时间前用80%的信息做决定。与"行动"才干者搭档，平衡谨慎与速度。',
+    career: '适合风险管理、审计、质量控制、安全工程等需要"预见困难"的岗位。'
+  },
+  '纪律': {
+    strength: '混乱是您的敌人，秩序是您的盟友。您能建立高效的系统，让团队有条不紊地运行。',
+    blindspot: '可能对突发事件感到焦虑，或在需要灵活应变的场景中显得僵化。对他人"不够自律"可能缺乏耐心。',
+    action: '为"计划外"留出缓冲时间。建立"应急SOP"，让规则覆盖更多突发场景。',
+    career: '适合流程管理、行政运营、财务、供应链等需要精密组织的岗位。'
+  },
+  '专注': {
+    strength: '一旦锁定目标，您就是一支离弦之箭。您的专注力能让团队避免分心，始终保持在正确的轨道上。',
+    blindspot: '可能忽略沿途的重要信号和机会，或在目标已不适用时仍然固执坚持。',
+    action: '每季度审视一次长期目标：它是否仍然值得追求？建立"反馈机制"确保不偏离。',
+    career: '适合需要长期投入和深度钻研的领域，如科研、工程、战略执行、专业服务等。'
+  },
+  '责任': {
+    strength: '您是团队最可靠的基石。当任务交给您时，所有人都会安心，因为他们知道您"说到做到"。',
+    blindspot: '可能承担过多本不属于自己的责任，导致职业倦怠。有时需要学会"健康地放下"。',
+    action: '明确责任边界：哪些是您的，哪些是他人可以承担的。定期审视自己的承诺清单，适时授权。',
+    career: '适合关键岗位，如项目经理、首席运营官、客户负责人等需要高度信任感的角色。'
+  },
+  '排难': {
+    strength: '您是天生的问题猎手，故障对您而言不是负担而是挑战。您能从修复和改进中获得巨大的满足。',
+    blindspot: '可能过于关注"哪里出了问题"而忽略"哪里做得好"，在团队中被视为"挑刺者"。',
+    action: '在指出问题前，先肯定一个优点。将解决问题的成果可视化，让团队看到修复带来的价值。',
+    career: '适合技术支持、工程、医疗诊断、咨询、持续改进等需要诊断和修复能力的岗位。'
+  },
+  '行动': {
+    strength: '当别人还在讨论时，您已经开始做了。您是团队的启动引擎，能将想法迅速转化为行动。',
+    blindspot: '可能"先开枪后瞄准"，缺乏充分准备。有时会因为启动太快而让团队跟不上节奏。',
+    action: '启动前花5分钟做"最小可行性计划"。与"审慎"或"分析"才干者配合，在速度和质量间找到平衡。',
+    career: '适合创业、销售开拓、项目管理、活动执行等需要快速启动和推动的角色。'
+  },
+  '统率': {
+    strength: '您是天然的领导者，在混乱中挺身而出，在争议中拍板定案。您的存在让团队有主心骨。',
+    blindspot: '可能被视为"强势"或"独断"，压制了其他声音。需要关注追随者的感受。',
+    action: '在决策前有意识地收集不同意见。决策后花时间解释"为什么"，让团队理解而非仅仅服从。',
+    career: '适合高管、团队管理者、危机公关、谈判代表等需要果断决策的领导岗位。'
+  },
+  '沟通': {
+    strength: '您是信息的翻译官，能将复杂的概念变成生动的画面。您的语言能激发、说服和连接人心。',
+    blindspot: '可能"说得多听得少"，或过度依赖语言魅力而忽略实质内容。',
+    action: '在表达前先倾听。练习"先听后说"，确保理解对方需求后再组织语言。',
+    career: '适合演讲、培训、销售、公关、内容创作、新闻传媒等以表达为核心的职业。'
+  },
+  '竞争': {
+    strength: '比较是您的燃料，第一是您的追求。竞争让您持续超越自我，不断推高自己的上限。',
+    blindspot: '可能让合作变成零和博弈，或在不需要竞争的场景中制造紧张氛围。过度比较可能导致焦虑。',
+    action: '将竞争对象从"他人"转向"昨天的自己"。在团队中把竞争意识引导为"共同挑战行业标杆"。',
+    career: '适合竞技型行业、销售、体育、法律诉讼、投资等需要强烈求胜欲的领域。'
+  },
+  '完美': {
+    strength: '您不满足于合格，坚持追求卓越。您善于发现和放大优势，而非纠结于修补弱点。',
+    blindspot: '可能完美主义过度导致拖延，或对他人的"将就"缺乏耐心。',
+    action: '区分"必须完美"和"够好就行"的任务。将卓越标准集中在关键领域，其余允许80分。',
+    career: '适合品质管理、品牌建设、高端服务、艺术创作等追求卓越标准的岗位。'
+  },
+  '自信': {
+    strength: '您是团队中的定海神针。在不确定中，您的自信给团队带来安全感和方向感。',
+    blindspot: '可能过度依赖自我判断而不愿听取外部反馈，或在失误时难以承认错误。',
+    action: '定期邀请信任的同事给予"诚实反馈"。区分"自信"与"正确"——自信是态度，正确需要验证。',
+    career: '适合创业、高管、独立咨询、危机管理等高不确定性环境下需要决断力的角色。'
+  },
+  '追求': {
+    strength: '您渴望被看见、被需要、被认可。这份渴望驱动您做出有影响力的大事。',
+    blindspot: '可能将自我价值过度绑定外部认可，或在团队中显得"需要太多关注"。',
+    action: '将"被认可的渴望"转化为"创造价值的动力"。主动寻找能让您发光发热的舞台。',
+    career: '适合公众人物、品牌代言、项目负责人、政治、演艺等需要影响力的角色。'
+  },
+  '取悦': {
+    strength: '您是社交磁铁，能在短时间内与陌生人建立连接。您的社交能量为团队打开无数扇门。',
+    blindspot: '可能追求"广"而忽略"深"，或在社交场合消耗过多能量后感到空虚。',
+    action: '在社交后留出独处充电时间。把交到的朋友分层次经营，核心关系需要深度维护。',
+    career: '适合销售、商务拓展、市场推广、公关、猎头等需要频繁建立新人脉的岗位。'
+  },
+  '适应': {
+    strength: '您是流动的水，无论地形如何变化都能找到前行的路。变化不会让您焦虑，反而让您兴奋。',
+    blindspot: '可能被误解为"缺乏主见"或"随波逐流"。在需要长期坚持的场景中可能显得不够坚定。',
+    action: '在灵活应变的同时，向外清晰表达您的应对逻辑。定期确认自己的长期方向是否仍在。',
+    career: '适合快速变化的行业、创业公司、应急响应、新闻前线、客户服务等需要即时反应的岗位。'
+  },
+  '关联': {
+    strength: '您能看到事物之间隐藏的丝线，相信一切皆有联系。您的宏大视角能给团队带来意义和方向感。',
+    blindspot: '可能被认为"想太多"或"不切实际"。在强调具体执行的场景中可能显得格格不入。',
+    action: '把大视角转化为具体行动：当看到联系时，进一步思考"这意味着我们可以做什么"。',
+    career: '适合战略规划、企业文化、品牌使命、非营利组织、哲学研究等需要"寻找意义"的角色。'
+  },
+  '伯乐': {
+    strength: '您是人才的眼睛，能看到别人身上的光芒——有时比他们自己看到得更多。培养他人是您最大的成就感。',
+    blindspot: '可能过度投资于"潜力股"而忽略了自己，或在他人未达到预期时感到失望。',
+    action: '设定培养周期的里程碑，定期评估进展。同时确保自己的成长不被忽视。',
+    career: '适合教练、导师、教师、人力资源发展、培训师、团队领导者等培养型岗位。'
+  },
+  '体谅': {
+    strength: '您是情绪的温度计，无需言语就能感知他人的内心世界。您的共情让团队充满安全感和温暖。',
+    blindspot: '可能过度吸收他人情绪导致"共情疲劳"，或在需要强硬决策时犹豫不决。',
+    action: '建立"情绪边界"：理解他人的感受，但不承担他人的情绪。定期做情感"排毒"（运动、冥想、倾诉）。',
+    career: '适合心理咨询、辅导、护理、客户关系、人力资源、社会工作等高共情需求的岗位。'
+  },
+  '和谐': {
+    strength: '您是冲突的灭火器，总能在对立中找到共同点。您的存在让团队少一些摩擦，多一些协作。',
+    blindspot: '可能回避必要的"建设性冲突"，导致问题被掩盖而非解决。有时妥协并非最优解。',
+    action: '区分"破坏性冲突"和"建设性分歧"。后者需要引导而非回避。练习说"我不同意，但我愿意一起找到方案"。',
+    career: '适合调解、客户成功、团队协调、项目管理、外交等需要化解分歧的角色。'
+  },
+  '包容': {
+    strength: '您是群体的守门人，确保没有人被遗漏在外。您的包容性让团队拥有多元的声音和力量。',
+    blindspot: '可能为了"纳入所有人"而牺牲效率或标准。有时需要接受"不是每个人都适合每个团队"。',
+    action: '把"包容"从本能升级为方法：建立系统化的多元融入机制，而非仅靠个人努力。',
+    career: '适合DEI（多元平等包容）、社区运营、教育、公共政策、人力资源管理等领域。'
+  },
+  '个别': {
+    strength: '您是人性的大侦探，能看到每个人身上独一无二的特质。您的个性化方法让每个人感到被真正理解。',
+    blindspot: '可能抗拒标准化流程，在需要规模化的场景中感到沮丧。可能与"公平"才干产生张力。',
+    action: '在团队管理中建立"60%标准化+40%个性化"的模式，平衡效率与人性化。',
+    career: '适合教练、心理咨询、个性化教育、人才发展、定制化服务等需要"因材施教"的岗位。'
+  },
+  '积极': {
+    strength: '您是团队的小太阳，您的乐观和热情具有传染性。在低谷时，您是那束照进来的光。',
+    blindspot: '可能忽视真实存在的问题，或让身处痛苦中的人感到"不被理解"。',
+    action: '在表达乐观之前先倾听和共情。区分"假装积极"与"在困境中寻找希望"——后者更有力量。',
+    career: '适合团队领导、活动主持、客户体验、品牌推广等需要传递正能量的角色。'
+  },
+  '交往': {
+    strength: '您重视深度胜过广度。您的关系不是名片夹中的数字，而是可以深夜通话的信任。',
+    blindspot: '可能在需要快速建立广泛人脉的场合感到不适。对新人的信任门槛较高。',
+    action: '将深度关系转化为优势：深度信任的伙伴往往是最高效的合作者。同时开放心态给"新朋友"一个机会。',
+    career: '适合需要深度信任的岗位，如合伙人关系、大客户管理、战略联盟、密友式顾问等。'
+  },
+  '分析': {
+    strength: '您是真相的挖掘者，不会被表面的故事打动，直到看到数据。您的严谨让团队做决策时有据可依。',
+    blindspot: '可能被误解为"消极"或"过分苛责"。在需要快速直觉决策的场景中可能显得迟缓。',
+    action: '在展示分析结果时，先抛结论再展开论据。与"行动"或"统率"才干者搭档，在数据和行动间搭建桥梁。',
+    career: '适合数据分析、研究、科学、工程、财务分析、审计等需要严谨思维的岗位。'
+  },
+  '回顾': {
+    strength: '您像一位历史学家，从过去的故事中提炼未来的智慧。您的回顾让团队不重复犯同样的错误。',
+    blindspot: '可能过度沉浸在历史中，对新变化反应迟缓。在快速迭代的环境中可能被视为"守旧"。',
+    action: '把历史洞察转化为未来行动：每总结一条经验，就配套一个"下次如何做得不同"的行动项。',
+    career: '适合历史研究、法律、政策分析、组织发展、经验管理等需要从过去中学习的岗位。'
+  },
+  '前瞻': {
+    strength: '您活在未来，对明天充满憧憬。您的愿景像灯塔，为团队照亮前行的方向。',
+    blindspot: '可能忽略当下的执行细节，或被他人视为"不切实际的梦想家"。',
+    action: '把愿景分解为阶段性里程碑。与执行力强的伙伴合作，让"未来图景"变成"今日行动"。',
+    career: '适合战略规划、产品愿景、创新研发、趋势分析、品牌远景等需要前瞻性眼光的角色。'
+  },
+  '理念': {
+    strength: '您的头脑是创意工厂，能从看似无关的事物中冶炼出全新的想法。您是团队的创新引擎。',
+    blindspot: '可能因想法太多而难以落地，或在需要执行细节时感到无聊。',
+    action: '为每个创意做一个"可行性速写"：这个想法需要什么资源？第一个步骤是什么？与执行者合作实现。',
+    career: '适合创意总监、产品创新、广告策划、研发、设计等需要源源不断新点子的岗位。'
+  },
+  '搜集': {
+    strength: '您是行走的资源库，好奇心驱策您不断收集。在关键时刻，您总能掏出"刚好需要"的那条信息。',
+    blindspot: '可能因信息过载而难以聚焦，或囤积了从不使用的资源。信息≠知识。',
+    action: '建立定期清理和整理机制。把"搜集"升级为"策展"——不仅收集，更要有选择地展示和分享。',
+    career: '适合知识管理、图书馆学、研究、情报分析、编辑、策展等需要信息收集和组织能力的岗位。'
+  },
+  '思维': {
+    strength: '独处是您的充电站，思考是您的健身房。您的深度思考能力让您能洞察问题的本质。',
+    blindspot: '可能在需要快速响应和即兴发挥的场合感到不适。独处需求可能被误解为"不合群"。',
+    action: '主动向团队说明您的思考方式："我需要一些独处时间来消化这个问题，之后我会带着洞见回来。"',
+    career: '适合研究、哲学、写作、战略分析、学术等需要深度思考的岗位。'
+  },
+  '学习': {
+    strength: '过程比结果重要，学习本身是您的回报。您的好奇心无边无际，持续成长是您的生活方式。',
+    blindspot: '可能因"学习"而推迟"行动"，或学了太多但应用太少。证书和知识如果不能转化，只是装饰品。',
+    action: '为每项学习设定"输出目标"：学完后写一篇总结、做一次分享、完成一个项目。学习→应用→反馈。',
+    career: '适合教育、培训、研究、技术、咨询等持续学习和知识更新为核心的职业。'
+  },
+  '战略': {
+    strength: '您是棋局中的高手，能在混乱中快速看清棋盘。面对复杂问题，您总能找到那条"最佳路径"。',
+    blindspot: '可能让团队感到"跟不上你的思路"，或因为看透全局而对他人的"慢"缺乏耐心。',
+    action: '在做决定时，花时间向团队解释你的思考路径。把"看清全局"的能力转化为"帮助团队看清全局"的领导力。',
+    career: '适合战略咨询、企业管理、投资、军事/安全管理、产品策略等需要全局规划的岗位。'
+  }
+};
+
+function genAdvice(scores, dominant, top5) {
+  var top5Names = top5.map(function(t) { return t.name; });
+  var adv = document.getElementById('career-advice');
+  var html = '';
+
+  // 1. Domain-based career direction
+  var da = {
+    '执行力': {
+      title: '您的优势领域：执行力',
+      roles: '项目管理、运营总监、流程优化、质量管理、行政管理、实施顾问',
+      tips: [
+        '您善于将想法转化为行动和实际成果，是天生的推动者。',
+        '建议选择目标清晰、成果可量化的岗位，如项目管理、运营管理等方向。',
+        '在团队中，您可以扮演落地者角色，确保战略不流于空谈。',
+        '注意平衡"做事"和"思考"——有时需要退一步看看是否在正确的方向上努力。'
+      ]
+    },
+    '影响力': {
+      title: '您的优势领域：影响力',
+      roles: '销售经理、市场总监、创业者、品牌策划、公关经理、培训师、演讲者',
+      tips: [
+        '您天生善于掌控局面、感染他人、推动变革。',
+        '适合需要频繁对外沟通、影响他人的角色，如销售、市场、创业等方向。',
+        '您的激情和感染力是团队的动力引擎，善用这种能量去激励他人。',
+        '注意倾听他人的声音，避免让强大的影响力变为压制力。'
+      ]
+    },
+    '关系建立': {
+      title: '您的优势领域：关系建立',
+      roles: '人力资源经理、团队教练、心理咨询师、客户关系经理、教育工作者、社区运营',
+      tips: [
+        '您具备出色的人际敏感度和同理心，是团队关系的黏合剂。',
+        '适合需要深度理解他人、构建信任的岗位，如HR、教练、咨询等方向。',
+        '您的包容和体谅能营造安全的团队氛围，让每个人发挥出最佳状态。',
+        '注意保护自己的情感能量，避免过度共情导致职业倦怠。'
+      ]
+    },
+    '战略思维': {
+      title: '您的优势领域：战略思维',
+      roles: '战略顾问、数据分析师、研究专家、产品经理、投资分析师、创新总监',
+      tips: [
+        '您善于深度思考、收集信息并做出明智决策。',
+        '适合需要分析、规划和前瞻性思维的岗位，如战略、研究、产品等方向。',
+        '您的洞察力能为团队提供方向和"为什么这么做"的深度理解。',
+        '注意平衡思考与行动——完美的分析不如及时的决策。'
+      ]
+    }
+  };
+
+  var dd = da[dominant];
+  html += '<div class="advice-card"><h4>\ud83c\udf1f ' + dd.title + '</h4><p style="margin-bottom:8px;"><strong>推荐职业方向：</strong>' + dd.roles + '</p><ul>' + dd.tips.map(function(t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div>';
+
+  // 2. Top 5 combination insight
+  html += '<div class="advice-card"><h4>\ud83d\udd0d 您的天赋组合洞察</h4><p>您的前5大天赋——<strong>' + top5Names.join('\u3001') + '</strong>——构成了您独特的才干基因。</p><ul><li><strong>职业规划角度：</strong>选择能同时发挥多个顶层天赋的职业赛道。例如执行力+影响力适合创业或项目管理，战略思维+关系建立适合咨询或教育方向。</li><li><strong>职场发展角度：</strong>每天有意识地运用最突出的天赋。Gallup研究表明，每天使用优势的员工敬业度提升6倍，生活质量提升3倍。</li><li><strong>团队定位：</strong>主动承担与优势领域匹配的任务，寻找互补伙伴形成优势组合。</li><li><strong>支持性优势：</strong>排名第6-10的天赋是您的后备力量，在需要时主动调用它们。</li></ul></div>';
+
+  // 3. Personalized talent-by-talent advice (KEY IMPROVEMENT)
+  html += '<div class="advice-card"><h4>\ud83d\udcc8 基于您前5天赋的重点发展建议</h4>';
+
+  top5.forEach(function(talent, i) {
+    var advData = talentAdvice[talent.name];
+    if (!advData) return;
+    html += '<div class="per-talent-advice">';
+    html += '<h5>\ud83c\udfc5 ' + (i + 1) + '. ' + talent.name + '（' + talent.en + '）— ' + talent.domain + '领域</h5>';
+    html += '<p><strong>\u2728 天赋优势：</strong>' + advData.strength + '</p>';
+    html += '<p class="blindspot"><strong>\u26a0\ufe0f 潜在盲点：</strong>' + advData.blindspot + '</p>';
+    html += '<p><strong>\ud83c\udfaf 行动建议：</strong>' + advData.action + '</p>';
+    html += '<p><strong>\ud83d\udcbc 职业方向：</strong>' + advData.career + '</p>';
+    html += '</div>';
+  });
+
+  html += '</div>';
+
+  // 4. Overall summary
+  html += '<div class="advice-card"><h4>\ud83c\udfaf 综合发展路径建议</h4><ul><li><strong>执行力突出：</strong>追求高效产出和可衡量成果。适合项目管理、运营、质量管理等。核心价值：把事情做成。</li><li><strong>影响力突出：</strong>擅长说服、激励和引领。适合销售、市场、创业、演讲、培训等。核心价值：让他人行动起来。</li><li><strong>关系建立突出：</strong>擅长构建信任和凝聚力。适合HR、教练、心理咨询、客户成功等。核心价值：让团队凝聚。</li><li><strong>战略思维突出：</strong>擅长信息处理和前瞻判断。适合战略规划、数据分析、研究、产品等。核心价值：做出更明智的决策。</li></ul><p style="margin-top:8px;font-size:13px;color:var(--gray-500);">根据Gallup调查，了解并运用自身优势的人，工作敬业度是普通人的6倍（Gallup, State of the American Workplace, 2017）。建议每半年重新进行一次自我评估，追踪才干主题的变化趋势。</p></div>';
+
+  adv.innerHTML = html;
+}
+
+function restartQuiz() {
+  if (confirm('确定要重新开始测评吗？当前结果将丢失。')) {
+    currentQ = 0;
+    answers = new Array(TOTAL_Q).fill(0);
+    switchScreen('screen-welcome');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+</script>
+</body>
+</html>
